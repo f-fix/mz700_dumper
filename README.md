@@ -68,7 +68,7 @@ ROM fingerprint information:
 4.0K Monitor 1Z-009A - MZ-700 System ROM (Model MZ-721) (Sharp) (Japan) [SN 2904164X].bin crc32:255c5074 md5:7d367a071777b65ecce4daca534c1748 sha1:bdd0a5f5958ae36cf70b3354e8ed5c79f674e051 sha256:b0d16889ac3e2a80cc3bc9445bc95bc9988df7b6115124f284850667cf45ff9f size:4096
 ```
 
-
+Decoder terminal output:
 ```text
 Decode summary: tag_err=0/6400 | near=1/4096 (bit_err=2) | reranked=1009 | cg_refined=0 | elapsed=38.63s
 Hardware-computed CRC32: 255C5074
