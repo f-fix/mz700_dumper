@@ -55,6 +55,19 @@ Example from a real MZ-721 composite → RetroTINK 5x → USB capture:
 <img width="2560" height="1600" alt="o4" src="https://github.com/user-attachments/assets/6254f493-4685-4707-910a-be2c8227906b" />
 <img width="2560" height="1600" alt="o5" src="https://github.com/user-attachments/assets/6c2d188f-c9ff-4e70-a19b-05149288489e" />
 
+I dumped the system ROM and character generator ROM from a Japanese Sharp MZ-700 computer model MZ-721; this is the baseline version of MZ-700 with only a cassette deck installed. The character generator ROM matches both flavors known to MAME (which one depends on whether you bit-reverse all the bytes compared to EPROM order), and the system ROM contains Monitor 1Z-009A which is older than the version known to MAME.
+
+Only place I found that system ROM version and CRC32 mentioned was https://blawat2015.no-ip.com/~mieki256/diary/201906071.html (archived https://web.archive.org/web/20250418192914/https://blawat2015.no-ip.com/~mieki256/diary/201906071.html )
+
+ROM fingerprint information:
+```
+4.0K MZ-700 Character Generator ROM (Model MZ-721) (Sharp) (Japan) [SN 2904164X] [BIT-REVERSED].bin crc32:697ec121 md5:e3affd9437d6c899cb702357af828147 sha1:5eb1d42d273b1fd2cab120486279ab8ff6c85dc7 sha256:77148bcc9515cee2ab5e1e70461ca67ccf8798c3fa44edeff9f62e490111b093 size:4096
+
+4.0K MZ-700 Character Generator ROM (Model MZ-721) (Sharp) (Japan) [SN 2904164X].bin crc32:425eedf5 md5:4806e624721148bd341974fd18bb8093 sha1:bd2cc750f2d2f63e50a59786668509e81a276e32 sha256:a26464d7e1b9c0c3765e9dacc1ee1c3b466e890747c8c93ce3a856dabdbbb293 size:4096
+
+4.0K Monitor 1Z-009A - MZ-700 System ROM (Model MZ-721) (Sharp) (Japan) [SN 2904164X].bin crc32:255c5074 md5:7d367a071777b65ecce4daca534c1748 sha1:bdd0a5f5958ae36cf70b3354e8ed5c79f674e051 sha256:b0d16889ac3e2a80cc3bc9445bc95bc9988df7b6115124f284850667cf45ff9f size:4096
+```
+
 
 ```text
 Decode summary: tag_err=0/6400 | near=1/4096 (bit_err=2) | reranked=1009 | cg_refined=0 | elapsed=38.63s
