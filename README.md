@@ -85,9 +85,22 @@ ROM fingerprint information:
 
 Decoder terminal output:
 ```text
-Decode summary: tag_err=0/6400 | near=1/4096 (bit_err=2) | reranked=1009 | cg_refined=0 | elapsed=38.63s
+Analyzing 5 screen(s)...
+  o1.png: 2560x1600, y=[211.0..1411.6], L=392.33, s_b=5.12662, level=[0..255]
+  o2.png: 2560x1600, y=[211.0..1411.6], L=392.35, s_b=5.12662, level=[0..255]
+  o3.png: 2560x1600, y=[211.0..1411.6], L=392.33, s_b=5.12662, level=[0..255]
+  o4.png: 2560x1600, y=[211.0..1411.6], L=392.33, s_b=5.12662, level=[0..255]
+  o5.png: 2560x1600, y=[211.0..1411.6], L=392.34, s_b=5.12662, level=[0..255]
+Clean edge stats: L=236, R=237, rise_width=1.75 MZ px
+Blind step fit: dx=0.049, sig=0.531mz, tau=0.305mz, gamma=1.655, amp=1.067, RMSE=6.65
+Self-supervised fit: dx=0.088, sig=0.597mz, tau=0.377mz, gamma=1.197, amp=1.341, RMSE=12.46
+SYSROM-locked fit:   dx=0.082, sig=0.611mz, tau=0.394mz, gamma=1.216, amp=1.341, RMSE=12.66
+Decode summary: tag_err=0/6400 | near=1/4096 (bit_err=2) | reranked=1009 | cg_refined=0 | elapsed=569.94s
 Hardware-computed CRC32: 255C5074
 Decoded sysrom.bin CRC32:255C5074
+cgrom.bin       | CRC32: 697EC121 | SHA1: 5eb1d42d273b1fd2cab120486279ab8ff6c85dc7
+cgrom_eprom.bin | CRC32: 425EEDF5 | SHA1: bd2cc750f2d2f63e50a59786668509e81a276e32
+sysrom.bin      | CRC32: 255C5074 | SHA1: bdd0a5f5958ae36cf70b3354e8ed5c79f674e051
 ```
 
 - **`tag_err=0/6400`**: Mismatched bits across the 100 inverted header/footer tag cells (`(oN.png)`, `(SCREEN N/5)`). Should be `0` or very close.
