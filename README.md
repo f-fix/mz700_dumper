@@ -1,2 +1,92 @@
 # mz700_dumper
-Pure-Python (3.8+ stdlib only, zero `pip` deps) tools for dumping the 4 KiB **CG-ROM** and 4 KiB **SYSROM** from a real Sharp MZ-700 (NTSC or PAL) via composite, YPbPr, RGB, HDMI upscaler, or emulator screenshots.
+Pure-Python (3.8+ stdlib only, zero `pip` deps) tools for dumping the 4 KiB CGROM and 4 KiB SYSROM from a Sharp MZ-700 (NTSC or PAL) via composite, YPbPr, RGB, HDMI upscaler, or emulator screenshots.
+
+## What's included
+
+- **Saver WAV generator** (`build_mz700_dumper.py` / saver script): generates `mz700_5side_dump.wav`, a 44.1 kHz cassette audio file containing a 410-byte Z80 dumper (`DUMP5CRC`, org `$1200`).
+- **`decode_mz700_screenshots.py`**: reads the 5 captured screenshots (`o1.png`–`o5.png`), auto-calibrates geometry and video blur/gamma, recovers `cgrom.bin` (bit-reversed character generator patterns, format used by some emulators), `cgrom_eprom.bin` (character generator patterns in EPROM order, format used by most newer emulators), and `sysrom.bin`, and verifies the hardware-computed CRC32.
+
+---
+
+## How to use
+
+### 1. Generate the tape WAV and run it on the MZ-700
+
+```bash
+python3 build_mz700_dumper.py   # creates mz700_5side_dump.wav
+```
+
+Play/load `mz700_5side_dump.wav` from the MZ-700 Monitor (`L` / `LOAD`). It displays 5 screens (`(o1.png)` .. `(o5.png)`), pauses for a keypress between pages, prints the hardware-computed `(SYSROM CRC32=XXXXXXXX)` on screen 5, and returns to the Monitor (`$00AD`).
+
+Screenshot each screen as `o1.png` through `o5.png`.
+- **Composite tip:** Turning the MZ-700 color switch off (or capturing Y of YPbPr) avoids rainbow chroma artifacts, though the decoder uses Rec.601 luma `Y` so color composite works too.
+- Any resolution/crop/upscaler works (native 320×200, RetroTINK/OSSC, OBS preview, limited-range 16–235, etc.).
+
+### 2. Decode the screenshots
+
+Run in the folder containing `o1.png`–`o5.png`:
+
+```bash
+python3 decode_mz700_screenshots.py
+```
+
+Or specify paths / output folder:
+
+```bash
+python3 decode_mz700_screenshots.py path/o1.png ... path/o5.png -o out_dir
+```
+
+---
+
+## Outputs & how to read the results
+
+### Output files (4,096 bytes each)
+
+- **`sysrom.bin`**: Monitor/IPL ROM (`$0000–$0FFF`).
+- **`cgrom.bin`**: All 512 8×8 CG-ROM glyphs (Bank 0 `0x00–0xFF`, then Bank 1 `0x00–0xFF`), MSB = leftmost pixel.
+- **`cgrom_eprom.bin`**: Same 512 glyphs bit-reversed per byte (LSB = leftmost pixel), matching the physical MZ-700 CG-ROM EPROM layout.
+
+### Terminal output
+
+Example from a real MZ-721 composite → RetroTINK 5x → USB capture:
+<img width="2560" height="1600" alt="o1" src="https://github.com/user-attachments/assets/6381765b-d80a-4951-aa3c-061d609182cc" />
+<img width="2560" height="1600" alt="o2" src="https://github.com/user-attachments/assets/fe501416-570a-4b41-a18a-4c45c34364b9" />
+<img width="2560" height="1600" alt="o2" src="https://github.com/user-attachments/assets/b86e80c8-55b9-49c3-a5ba-477fb5667de2" />
+<img width="2560" height="1600" alt="o4" src="https://github.com/user-attachments/assets/6254f493-4685-4707-910a-be2c8227906b" />
+<img width="2560" height="1600" alt="o5" src="https://github.com/user-attachments/assets/6c2d188f-c9ff-4e70-a19b-05149288489e" />
+
+
+```text
+Decode summary: tag_err=0/6400 | near=1/4096 (bit_err=2) | reranked=1009 | cg_refined=0 | elapsed=38.63s
+Hardware-computed CRC32: 255C5074
+Decoded sysrom.bin CRC32:255C5074
+```
+
+- **`tag_err=0/6400`**: Mismatched bits across the 100 inverted header/footer tag cells (`(oN.png)`, `(SCREEN N/5)`). Should be `0` or very close.
+- **`near=X/4096 (bit_err=Y)`**: SYSROM cells from the raw scanline pass that didn't match a CG-ROM glyph at Hamming distance `0` (before template reranking). Low numbers mean strong lock-on.
+- **`reranked`**: Near-miss / low-margin SYSROM cells re-scored by exact continuous pixel fit with neighbor context.
+- **`cg_refined`**: CG-ROM cells corrected via SYSROM consensus or cross-bank / inverse twin checks.
+- **CRC32 check**: `Hardware-computed CRC32` (read off screen 5) must equal `Decoded sysrom.bin CRC32`. If they don't match, the script aborts with `AssertionError` instead of silently outputting bad ROMs.
+
+---
+
+## How it works
+
+### Screen format (saver)
+
+- Columns `0` and `39` are solid inverted white bars across all 25 rows (`320×200` MZ pixels total, `38×25` inner cells, `930` data cells/screen after subtracting tags).
+- Screen 1 starts with all 512 raw CG-ROM glyphs (Bank 0 `$70`, Bank 1 `$F0`), followed by 4,096 SYSROM bytes mapped into 256 visually distinct glyphs (`$00–$7F` → Bank 0; `$80–$EE` → Bank 1; `$EF–$FF` → Bank 1 `$01–$11` via `SUB $EE`), while computing IEEE CRC-32 on the Z80 (`$FFFFFFFF` init, reflected poly `0xEDB88320`).
+
+### Why simple thresholding fails on analog/upscaled captures
+
+Composite video + upscaling + display gamma blurs adjacent pixels across ~3 MZ pixels (`10101010` stays around `140–245`, an isolated `1` peaks near `186`, and an isolated `0` next to white blocks can stall around `189–230`). Also, several MZ-700 CG-ROM pairs differ by **1 bit** out of 64 (e.g., `0x00`/`0xB9`, `0x09`/`0xFA`, `0x2C`/`0x2F`, `0xF1`/`0xFD`).
+
+### Decoder pipeline (`decode_mz700_screenshots.py`)
+
+1. **Lazy PNG + Rec.601 luma**: Pure-Python PNG reader (`0/2/3/4/6` color types, `1/2/4/8/16`-bit, standard + Adam7) converts only active scanlines using `Y = (77·R + 150·G + 29·B) >> 8` to reject composite chroma fringing.
+2. **Auto-geometry & range**: Normalizes `[black..white]` → `[0..1]`, finds top/bottom edges & tilt, avoids fake CRT scanline gaps, tracks per-line HSYNC jitter if > 0.25 px, and gets exact horizontal pixel pitch from rising-to-rising pillar edges: `s_b = (R_rise − L_rise) / 312` (immune to pulse-width bias).
+3. **Crisp vs. analog/filtered path**:
+   - Crisp digital RGB (`s_b ≤ 1.5` or rise width `≤ 0.40` MZ px) samples pixel centers directly.
+   - Filtered captures resample scanlines to `4×` MZ-pixel resolution and fit a 1D forward channel `clip(amp · (box * exp(−t/τ) * gauss(σ)), 0, 1)^(1/γ)` with pure-Python Nelder–Mead—first blindly from clean `Col 0` / `Col 39` step edges, then self-supervised on Screen 1's busiest scanlines.
+4. **16-state Viterbi + neighbor-aware reranking**: Finds the global minimum-error 320-bit scanlines across a 5-bit sliding window (`16` states × `2` transitions), then reranks uncertain SYSROM cells using exact continuous pixel error including left/right neighbor bits.
+5. **Confirmed-SYSROM feedback**: Once `sysrom.bin` passes hardware CRC32, its 262,144 known bits across Screens 2–5 are fed back to lock `(dx, σ, τ, γ, amp)` and measure empirical mean and variance `(μ, σ²)` for all 32 5-bit patterns. Re-running heteroscedastic Gaussian NLL Viterbi (`½·[(x − μ)² / σ² + ln σ²]`) catches nonlinear edge-bleed cases (e.g., `1111110` next to `Col 39`'s `11111111`, where `111[1]111` stays ≥ 254 while `111[0]111` dips ≤ 230), and a conservative twin check resolves any remaining low-margin (`< 12`) CG-ROM bit if its cross-bank (`ci ⊕ 256`) or exact-inverse (`~cj`) twin strongly agrees (`margin > 30`).
