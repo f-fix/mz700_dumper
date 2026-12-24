@@ -66,6 +66,8 @@ I dumped the system ROM and character generator ROM from two different instances
 
 Only place I found that system ROM version and CRC32 mentioned was https://blawat2015.no-ip.com/~mieki256/diary/201906071.html (archived https://web.archive.org/web/20250418192914/https://blawat2015.no-ip.com/~mieki256/diary/201906071.html )
 
+The exact differences between 1Z-009A and 1Z-009B versions of the Sharp MZ-700 System Monitor ROM (a.k.a. IPL ROM since it contains the Initial Program Loader) are shown and described here: http://www.maroon.dti.ne.jp/youkan/mz700/1z009ab.html
+
 ROM fingerprint information:
 ```
 4.0K MZ-700 Character Generator ROM (Model MZ-721) (Sharp) (Japan) [SN 2901746Y] [BIT-REVERSED].bin crc32:697ec121 md5:e3affd9437d6c899cb702357af828147 sha1:5eb1d42d273b1fd2cab120486279ab8ff6c85dc7 sha256:77148bcc9515cee2ab5e1e70461ca67ccf8798c3fa44edeff9f62e490111b093 size:4096
